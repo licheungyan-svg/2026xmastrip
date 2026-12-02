@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>❄️ 聖誕跨年東北・函館之旅 v3.0｜祥 & 馬馬</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 88px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes snowfall {
+      0% { transform: translateY(-10px) translateX(0px) rotate(0deg); opacity: 0; }
+      20% { opacity: 0.85; }
+      100% { transform: translateY(160px) translateX(18px) rotate(360deg); opacity: 0; }
+    }
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: #ffffff;
+      user-select: none;
+      pointer-events: none;
+      animation: snowfall linear infinite;
+    }
+    .trip-card {
+      background: #ffffff;
+      border-radius: 1.25rem;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+    .bottom-nav {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(226, 232, 240, 0.95);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-200 selection:text-rose-900">
+
+  <!-- 頂部浪漫雪國橫幅 -->
+  <header class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white pt-5 pb-6 px-4 shadow-lg">
+    <div id="snow-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+    <div class="relative z-10 max-w-3xl mx-auto">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/25 text-rose-200 border border-rose-400/30">
+          🎄 2026/12/24 – 2027/01/02
+        </span>
+        <button onclick="openBackupModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-amber-200 border border-white/20 backdrop-blur-sm transition">
+          💾 備份/還原
+        </button>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-snug">
+        聖誕跨年東北・函館之旅 ❄️
+      </h1>
+      <p class="text-xs sm:text-sm text-amber-200/95 font-medium mt-1">
+        💑 祥 & 馬馬 10天9夜專屬行程手冊 v3.0
+      </p>
+    </div>
+  </header>
+
+  <!-- 主內容區域 -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-3">
+
+    <!-- ==================== 分頁 1：每日行程 ==================== -->
+    <section id="tab-itinerary" class="space-y-4">
+      <!-- 日期快速切換膠囊列 -->
+      <div class="sticky top-0 z-20 bg-[#f1f5f9]/95 backdrop-blur-sm py-2.5 -mx-3 px-3 border-b border-slate-200/80">
+        <div id="day-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <!-- JS 動態生成 -->
+        </div>
+      </div>
+
+      <!-- 每日行程卡片容器 -->
+      <div id="itinerary-list" class="space-y-5">
+        <!-- JS 動態生成 -->
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：消費 / Cap 圖 ==================== -->
+    <section id="tab-expenses" class="hidden space-y-4">
+      <!-- 總開支統計卡 -->
+      <div class="trip-card p-5 bg-gradient-to-br from-slate-900 to-indigo-950 text-white border-none">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-amber-200 flex items-center gap-1.5">
+            💰 旅程總開支統計
+          </h2>
+          <div class="flex items-center gap-1.5 text-xs bg-white/10 px-2.5 py-1 rounded-lg">
+            <span class="text-slate-300">1 JPY =</span>
+            <input id="exchange-rate-input" type="number" step="0.001" value="0.052" onchange="updateExchangeRate(this.value)"
+              class="w-16 bg-white/20 text-white font-bold text-center rounded px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-amber-300" />
+            <span class="text-slate-300">HKD</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-xs text-slate-300">日圓總計 (JPY)</div>
+            <div id="total-jpy" class="text-xl sm:text-2xl font-black text-white mt-0.5">¥0</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-xs text-slate-300">折合港幣 (HKD)</div>
+            <div id="total-hkd" class="text-xl sm:text-2xl font-black text-amber-300 mt-0.5">HK$0.0</div>
+          </div>
+        </div>
+
+        <div id="payer-breakdown" class="grid grid-cols-3 gap-2 text-center text-xs bg-black/25 rounded-xl p-2.5"></div>
+      </div>
+
+      <!-- 新增消費與 Cap 圖表單 -->
+      <div class="trip-card p-4 sm:p-5">
+        <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-1.5">
+          📸 新增消費 / 上傳 Cap 圖收據
+        </h3>
+
+        <form id="expense-form" onsubmit="handleAddExpense(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">日期</label>
+              <select id="exp-day" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:bg-white focus:border-rose-400 focus:outline-none">
+                <option value="行前預訂">行前預訂 (JR Pass/車飛)</option>
+                <option value="Day 1 (12/24)">Day 1 (12/24 秋保)</option>
+                <option value="Day 2 (12/25)">Day 2 (12/25 藏王)</option>
+                <option value="Day 3 (12/26)">Day 3 (12/26 銀山溫泉)</option>
+                <option value="Day 4 (12/27)">Day 4 (12/27 仙台)</option>
+                <option value="Day 5 (12/28)">Day 5 (12/28 松島・盛岡)</option>
+                <option value="Day 6 (12/29)">Day 6 (12/29 函館)</option>
+                <option value="Day 7 (12/30)">Day 7 (12/30 函館・盛岡)</option>
+                <option value="Day 8 (12/31)">Day 8 (12/31 氣仙沼)</option>
+                <option value="Day 9 (01/01)">Day 9 (01/01 角館・秋田)</option>
+                <option value="Day 10 (01/02)">Day 10 (01/02 仙台返港)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">分類</label>
+              <select id="exp-category" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:bg-white focus:border-rose-400 focus:outline-none">
+                <option value="🍜 餐飲">🍜 餐飲</option>
+                <option value="🚆 交通">🚆 交通</option>
+                <option value="🏨 住宿">🏨 住宿</option>
+                <option value="🛍️ 購物">🛍️ 購物</option>
+                <option value="🎫 門票體驗">🎫 門票體驗</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">消費項目名稱</label>
+            <input id="exp-title" type="text" required placeholder="例如：JR東北南北海道Pass / 善治郎牛舌 / 村上海膽"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:bg-white focus:border-rose-400 focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-12 gap-2.5">
+            <div class="col-span-5">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">幣別</label>
+              <select id="exp-currency" onchange="previewCurrencyConversion()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold focus:bg-white focus:border-rose-400 focus:outline-none">
+                <option value="JPY">🇯🇵 JPY (¥)</option>
+                <option value="HKD">🇭🇰 HKD ($)</option>
+              </select>
+            </div>
+            <div class="col-span-7">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">金額</label>
+              <input id="exp-amount" type="number" step="any" min="0" required oninput="previewCurrencyConversion()" placeholder="輸入銀碼"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold focus:bg-white focus:border-rose-400 focus:outline-none" />
+            </div>
+          </div>
+          <div id="currency-preview" class="text-xs text-rose-600 font-semibold hidden"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">付款人</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="exp-payer" value="祥" checked class="peer sr-only" />
+                  <div class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">👦🏻 祥</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="exp-payer" value="馬馬" class="peer sr-only" />
+                  <div class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold peer-checked:bg-rose-500 peer-checked:text-white peer-checked:border-rose-500 transition">👧🏻 馬馬</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="exp-payer" value="共同基金" class="peer sr-only" />
+                  <div class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition">💑 共同基金</div>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Cap 圖 / 收據相片</label>
+              <label class="flex items-center justify-center gap-2 w-full rounded-xl border-2 border-dashed border-rose-300 bg-rose-50/60 hover:bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 cursor-pointer transition">
+                <span>📷 上傳 Cap 圖 / 影收據</span>
+                <input id="exp-image" type="file" accept="image/*" onchange="handleImagePreview(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div id="image-upload-preview-box" class="hidden relative bg-slate-100 rounded-xl p-2.5 border border-slate-200">
+            <div class="flex items-center gap-3">
+              <img id="image-upload-preview" src="" alt="Cap圖預覽" class="w-16 h-16 object-cover rounded-lg border border-slate-300" />
+              <div class="flex-1 text-xs text-slate-600">
+                <p class="font-bold text-slate-800">圖片已自動壓縮準備就緒</p>
+                <p>儲存後點擊縮圖可全螢幕放大</p>
+              </div>
+              <button type="button" onclick="clearUploadedImage()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-700">
+                移除
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold text-sm shadow-md shadow-rose-500/20 active:scale-[0.99] transition">
+            ➕ 儲存消費紀錄
+          </button>
+        </form>
+      </div>
+
+      <!-- 消費明細列表 -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-base font-bold text-slate-800">🧾 消費明細</h3>
+          <select id="exp-filter-day" onchange="renderExpenses()" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+            <option value="ALL">顯示全部日期</option>
+            <option value="行前預訂">行前預訂</option>
+            <option value="Day 1 (12/24)">Day 1 (12/24)</option>
+            <option value="Day 2 (12/25)">Day 2 (12/25)</option>
+            <option value="Day 3 (12/26)">Day 3 (12/26)</option>
+            <option value="Day 4 (12/27)">Day 4 (12/27)</option>
+            <option value="Day 5 (12/28)">Day 5 (12/28)</option>
+            <option value="Day 6 (12/29)">Day 6 (12/29)</option>
+            <option value="Day 7 (12/30)">Day 7 (12/30)</option>
+            <option value="Day 8 (12/31)">Day 8 (12/31)</option>
+            <option value="Day 9 (01/01)">Day 9 (01/01)</option>
+            <option value="Day 10 (01/02)">Day 10 (01/02)</option>
+          </select>
+        </div>
+        <div id="expense-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：執喼清單 ==================== -->
+    <section id="tab-packing" class="hidden space-y-4">
+      <div class="trip-card p-5">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-lg font-black text-slate-800">🧳 執喼清單</h2>
+            <p class="text-xs text-slate-500 mt-0.5">日本東北・函館嚴冬雪地 & 溫泉之旅必備清單</p>
+          </div>
+          <span id="packing-progress-text" class="text-sm font-black text-rose-600 bg-rose-50 px-3 py-1 rounded-full">0%</span>
+        </div>
+
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
+          <div id="packing-progress-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <form onsubmit="handleAddPackingItem(event)" class="flex gap-2">
+          <select id="pack-cat-select" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none">
+            <option value="docs">📄 證件票券</option>
+            <option value="clothes">🧥 嚴冬衣物</option>
+            <option value="tech">📱 電子攝影</option>
+            <option value="care">♨️ 溫泉護理</option>
+          </select>
+          <input id="pack-item-input" type="text" required placeholder="新增執喼物品..."
+            class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:border-rose-400 focus:outline-none" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+            新增
+          </button>
+        </form>
+      </div>
+      <div id="packing-categories" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== 分頁 4：天氣注意 ==================== -->
+    <section id="tab-tips" class="hidden space-y-4">
+      <div class="trip-card p-5">
+        <h2 class="text-lg font-black text-slate-800 mb-1 flex items-center gap-2">
+          🌡️ 12月底–1月初各地天氣預測
+        </h2>
+        <p class="text-xs text-slate-500 mb-3">日本東北及北海道嚴冬期，日夜溫差及海風極大</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-100">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800 text-sm">🏙️ 仙台・秋保溫泉</span>
+              <span class="text-xs font-black px-2 py-0.5 rounded bg-sky-200/70 text-sky-900">0°C ~ 6°C</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">乾冷微風，偶有飄雪。秋保山區入夜氣溫會降至零下，步行往返注意保暖。</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800 text-sm">❄️ 藏王樹冰山頂</span>
+              <span class="text-xs font-black px-2 py-0.5 rounded bg-indigo-200/70 text-indigo-900">-10°C ~ -4°C</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">暴風雪與極寒注意！體感可低至 -15°C，務必戴遮耳冷帽、頸巾及防水滑雪手套。</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-100">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800 text-sm">🏮 銀山溫泉</span>
+              <span class="text-xs font-black px-2 py-0.5 rounded bg-rose-200/70 text-rose-900">-5°C ~ 1°C</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">浪漫深雪積雪厚，石板路易結冰，黃昏藍調亮燈時段氣溫急降。</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800 text-sm">🏯 盛岡・角館・秋田</span>
+              <span class="text-xs font-black px-2 py-0.5 rounded bg-blue-200/70 text-blue-900">-6°C ~ 1°C</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">內陸盆地嚴寒積雪，武家屋敷及車站周邊路面結冰，行路要細步慢行。</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-100 sm:col-span-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800 text-sm">⚓ 函館 (跨年前夕)</span>
+              <span class="text-xs font-black px-2 py-0.5 rounded bg-teal-200/70 text-teal-900">-6°C ~ 0°C</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">海風寒冷！函館山山頂及五稜郭公園風勢強勁，切記帶防風連帽羽絨。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="trip-card p-5">
+        <h2 class="text-lg font-black text-slate-800 mb-3 flex items-center gap-2">
+          ⚠️ 旅遊重要注意事項
+        </h2>
+        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+          <li class="p-3 rounded-xl bg-rose-50/70 border border-rose-200/70">
+            <div class="font-bold text-rose-800 mb-0.5">1. Day 1 (12/24) 17:30 尾班直達巴士死線！</div>
+            <p class="leading-relaxed">15:20 抵達仙台機場後，必須於 <strong>17:30 前完成「寄大件行李至盛岡酒店」及「換領 JR PASS」</strong>，準時到仙台站 63 號站台搭 <strong>17:30 西部ライナー</strong>直達「界 秋保前」，錯過後面班次需落車步行。</p>
+          </li>
+          <li class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70">
+            <div class="font-bold text-amber-900 mb-0.5">2. 年末年始（12/28–1/6）新幹線全車指定席提前劃位</div>
+            <p class="leading-relaxed">JR 東北・南北海道周遊券（¥32,000）於 12/27 啟用。適逢日本新年返鄉潮，東北/北海道/秋田新幹線<strong>全車指定席</strong>，Day 1 換 Pass 時務必即時劃好晒 6 日所有班次座位！</p>
+          </li>
+          <li class="p-3 rounded-xl bg-sky-50/70 border border-sky-200/70">
+            <div class="font-bold text-sky-900 mb-0.5">3. 雪地防滑「企鵝步法」與防滑靴</div>
+            <p class="leading-relaxed">行走結冰路面時身體微微前傾、重心放前腳、全腳掌貼地細步慢行（企鵝步法），切勿雙手插袋，避免失平衡滑倒。</p>
+          </li>
+          <li class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-0.5">4. 手機低溫掉電保護 & 除夕元旦營業提醒</div>
+            <p class="leading-relaxed">零下環境 iPhone 極易自動關機，將<strong>貼式暖包貼喺手機殼背面</strong>保溫。12/31 除夕夜盛岡牛舌店多數休息（已安排仙令鮨），1/1 元旦秋田比內地雞店較早關門（18:00）。</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="trip-card p-5">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-base font-black text-slate-800">📝 祥 & 馬馬 隨手備忘錄</h2>
+          <span id="memo-status" class="text-xs text-emerald-600 font-semibold">自動儲存</span>
+        </div>
+        <textarea id="personal-memo" rows="4" oninput="saveMemo(this.value)"
+          placeholder="記低航班資料、JR 劃位車廂座位號、銀山專車預約編號..."
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 focus:bg-white focus:border-rose-400 focus:outline-none"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部固定手機導航列 -->
+  <nav class="bottom-nav fixed bottom-0 inset-x-0 z-30">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('itinerary')" id="nav-itinerary" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-rose-600 font-bold">
+        <span class="text-xl">📅</span>
+        <span class="text-[11px]">每日行程</span>
+      </button>
+      <button onclick="switchTab('expenses')" id="nav-expenses" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
+        <span class="text-xl">💸</span>
+        <span class="text-[11px]">消費/Cap圖</span>
+      </button>
+      <button onclick="switchTab('packing')" id="nav-packing" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
+        <span class="text-xl">🧳</span>
+        <span class="text-[11px]">執喼清單</span>
+      </button>
+      <button onclick="switchTab('tips')" id="nav-tips" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
+        <span class="text-xl">❄️</span>
+        <span class="text-[11px]">天氣注意</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 彈窗 1：編輯本日行程 Modal ==================== -->
+  <div id="edit-day-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 id="edit-modal-header" class="font-black text-base text-slate-800">✏️ 編輯本日行程</h3>
+        <button onclick="closeEditDayModal()" class="w-8 h-8 rounded-full bg-slate-200/80 hover:bg-slate-300 flex items-center justify-center text-slate-700 font-bold">✕</button>
+      </div>
+
+      <div id="edit-modal-body" class="p-5 overflow-y-auto space-y-5 flex-1"></div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex gap-2.5">
+        <button onclick="closeEditDayModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm">取消</button>
+        <button onclick="saveEditedDay()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md">💾 儲存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 2：新增想食餐廳 Modal ==================== -->
+  <div id="add-restaurant-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="font-black text-base text-slate-800">🍽️ 新增想食餐廳</h3>
+        <button onclick="closeAddRestaurantModal()" class="w-8 h-8 rounded-full bg-slate-200/80 flex items-center justify-center text-slate-700 font-bold">✕</button>
+      </div>
+      <form onsubmit="submitNewRestaurant(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="rest-day-index" />
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">餐別時段</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="rest-meal" value="breakfast" class="peer sr-only" />
+              <div class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500">🍳 早餐</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="rest-meal" value="lunch" checked class="peer sr-only" />
+              <div class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600">🍱 午餐</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="rest-meal" value="dinner" class="peer sr-only" />
+              <div class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">🍽️ 晚餐</div>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">餐廳名稱</label>
+          <input id="rest-name" type="text" required placeholder="例如：牛たん料理 閣 ブランドーム本店"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:bg-white focus:border-rose-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">推薦菜式 / 備註</label>
+          <input id="rest-note" type="text" placeholder="例如：米芝蓮推薦、厚切炭燒牛舌"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:bg-white focus:border-rose-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Google Maps 搜尋關鍵字 (選填)</label>
+          <input id="rest-query" type="text" placeholder="預設直接用餐廳名稱搜尋"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:bg-white focus:border-rose-400 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">
+          ➕ 加入餐廳清單
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 3：Cap 圖全螢幕燈箱 ==================== -->
+  <div id="lightbox-modal" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-2xl flex justify-between items-center text-white mb-3">
+      <span id="lightbox-caption" class="text-sm font-bold truncate pr-4"></span>
+      <button onclick="closeLightbox()" class="px-3 py-1.5 rounded-full bg-white/20 text-xs font-bold">✕ 關閉</button>
+    </div>
+    <img id="lightbox-img" src="" alt="Cap圖放大檢視" onclick="event.stopPropagation()" class="max-h-[80vh] max-w-full rounded-xl object-contain shadow-2xl" />
+  </div>
+
+  <!-- ==================== 彈窗 4：備份與還原 Modal ==================== -->
+  <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base text-slate-800">💾 備份與還原行程資料</h3>
+        <button onclick="closeBackupModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        所有修改與 Cap 圖會自動儲存於你部手機瀏覽器。你可以匯出 <code class="bg-slate-100 px-1 rounded">.json</code> 備份檔傳畀馬馬匯入同步。
+      </p>
+      <div class="space-y-2.5">
+        <button onclick="exportBackupJSON()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">
+          📤 匯出備份檔案 (.json)
+        </button>
+        <label class="block w-full py-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-rose-400 text-center text-sm font-bold text-slate-700 cursor-pointer">
+          📥 匯入備份檔案還原
+          <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+        </label>
+        <button onclick="resetToDefaultData()" class="w-full py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">
+          🔄 重置回預設行程 (v3.0)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-msg" class="px-4 py-2.5 rounded-full bg-slate-900/95 text-white text-xs font-bold shadow-xl border border-white/10">
+      已儲存！
+    </div>
+  </div>
+
+  <script>
+    // ==================== 分類圖示設定 (區分火車、巴士、早午晚餐、酒店、溫泉、景點、購物) ====================
+    const CATEGORY_META = {
+      train:     { icon: "🚆", label: "火車/新幹線", badgeBg: "bg-indigo-50 text-indigo-700 border-indigo-200", dotBg: "bg-indigo-600" },
+      bus:       { icon: "🚌", label: "巴士/專車",   badgeBg: "bg-sky-50 text-sky-700 border-sky-200",          dotBg: "bg-sky-600" },
+      breakfast: { icon: "🍳", label: "早餐",        badgeBg: "bg-amber-50 text-amber-700 border-amber-200",    dotBg: "bg-amber-500" },
+      lunch:     { icon: "🍱", label: "午餐",        badgeBg: "bg-emerald-50 text-emerald-700 border-emerald-200", dotBg: "bg-emerald-600" },
+      dinner:    { icon: "🍽️", label: "晚餐",        badgeBg: "bg-rose-50 text-rose-700 border-rose-200",       dotBg: "bg-rose-600" },
+      hotel:     { icon: "🏨", label: "住宿/入住",   badgeBg: "bg-purple-50 text-purple-700 border-purple-200", dotBg: "bg-purple-600" },
+      onsen:     { icon: "♨️", label: "溫泉/點燈",   badgeBg: "bg-orange-50 text-orange-700 border-orange-200", dotBg: "bg-orange-500" },
+      spot:      { icon: "📸", label: "景點/打卡",   badgeBg: "bg-teal-50 text-teal-700 border-teal-200",       dotBg: "bg-teal-600" },
+      shop:      { icon: "🛍️", label: "購物/行李",   badgeBg: "bg-pink-50 text-pink-700 border-pink-200",       dotBg: "bg-pink-600" }
+    };
+
+    // ==================== 完整 10 天 9 夜行程預設資料 (聖誕日本東北10天9夜之旅v3.0) ====================
+    const DEFAULT_ITINERARY = [
+      {
+        dayNum: 1,
+        date: "2026/12/24 (週四)",
+        badge: "平安夜 🎄",
+        title: "DAY 1 (12/24 週四)：前往秋保",
+        summary: "下機即往仙台，兩件事：一寄行李到盛岡酒店，二取JR PASS，必須17:30前完成，該車是直達界秋保的最後一班（後面還有但要步行）",
+        hotel: "界 秋保 (KAI Akiu)",
+        hasBreakfast: true,
+        hasDinner: true,
+        hasOnsen: true,
+        timeline: [
+          { time: "06:00", category: "breakfast", title: "早餐（香港家中）", detail: "出發前於家中享用早餐，檢查護照與 Visit Japan Web", origin: "", destination: "" },
+          { time: "07:00", category: "bus", title: "出發去香港國際機場", detail: "前往機場辦理登機及寄艙行李", origin: "", destination: "香港國際機場" },
+          { time: "09:55", category: "train", title: "上機前往仙台", detail: "飛行途中（機上無得食午餐，建議自備小食）", origin: "", destination: "" },
+          { time: "15:20", category: "spot", title: "抵達仙台機場", detail: "辦理入境手續及領取行李", origin: "", destination: "" },
+          { time: "16:08-16:34", category: "train", title: "仙台機場Access線（名取方面）仙台機場 → 仙台站", detail: "7個站 ¥672（備選班次：16:28-16:54 / 16:48-17:14）", origin: "仙台空港駅", destination: "仙台駅" },
+          { time: "16:30-17:30", category: "shop", title: "寄行李至盛岡酒店 + 取JR PASS", detail: "⚠️ 必須於 17:30 前完成這兩件事，趕往仙台站 63 號站台！", origin: "", destination: "" },
+          { time: "17:30-18:03", category: "bus", title: "西部ライナー（かわさきまち方面）仙台站 → 界 秋保前", detail: "仙台站 63 號站台出發（秋保温泉・みちのく公園経由）1個站 ¥940（直達界秋保最後一班）", origin: "仙台駅西口バスプール", destination: "界 秋保" },
+          { time: "19:30", category: "dinner", title: "晚餐（界 秋保 酒店內）", detail: "入住並享用會席料理晚餐及溫泉", origin: "", destination: "" }
+        ],
+        links: [
+          { label: "西部ライナー時刻表", url: "https://takeyakotsu.jp/seibu-liner/" },
+          { label: "仙台光之樂章", url: "https://www.tohokumatsuri.jp/cate_miyagi/post-394/" },
+          { label: "仙台聖誕市集", url: "https://sendai-christmas.com" }
+        ],
+        restaurants: {
+          breakfast: [{ name: "香港家中早餐", note: "出發前食飽飽", query: "Hong Kong International Airport" }],
+          lunch: [{ name: "機上無得食（自備小食）", note: "上機前於香港機場買麵包飯糰", query: "Hong Kong International Airport" }],
+          dinner: [{ name: "界 秋保 酒店內懷石料理", note: "已含晚餐，宮城時令食材會席料理", query: "星野リゾート 界 秋保" }]
+        }
+      },
+      {
+        dayNum: 2,
+        date: "2026/12/25 (週五)",
+        badge: "聖誕節 🎅",
+        title: "DAY 2 (12/25 週五)：前往藏王",
+        summary: "Check-in時問一下酒店夜間點燈和晚餐怎麼配合（從山形出發搭巴士到藏王溫泉，步行至纜車站轉搭兩段纜車抵達山頂約需2小時）",
+        hotel: "藏王深山莊高見屋 (Zao Miyamaso Takamiya)",
+        hasBreakfast: true,
+        hasDinner: true,
+        hasOnsen: true,
+        timeline: [
+          { time: "08:00", category: "breakfast", title: "早餐（界 秋保 酒店內）", detail: "已含早餐，餐後整理退房", origin: "", destination: "" },
+          { time: "09:24-09:29", category: "bus", title: "西部ライナー（仙台駅前方面）界 秋保前 → 秋保・里センター", detail: "3個站 ¥160", origin: "界 秋保", destination: "秋保・里センター" },
+          { time: "09:30-10:30", category: "spot", title: "磊磊峽散策（1km）", detail: "欣賞秋保溫泉奇岩峽谷冬日雪景", origin: "秋保・里センター", destination: "磊々峡" },
+          { time: "10:54-11:09", category: "bus", title: "仙台市営バス85（愛子駅行）磊磊峽入口 → 愛子駅", detail: "10個站 ¥430", origin: "磊磊峡入口", destination: "愛子駅" },
+          { time: "11:31-12:26", category: "train", title: "JR仙山線（山形方面）愛子 → 山形", detail: "5個站 ¥902", origin: "愛子駅", destination: "山形駅" },
+          { time: "12:30-14:00", category: "lunch", title: "午餐：米沢牛の案山子", detail: "山形站前品嚐頂級米澤牛料理", origin: "", destination: "" },
+          { time: "14:20-14:57", category: "bus", title: "山交巴士 Z90．C2（山形～藏王線）山形駅前 → 藏王溫泉巴士總站", detail: "27個站 ¥1200", origin: "山形駅前", destination: "蔵王温泉バスターミナル" },
+          { time: "15:00-16:00", category: "hotel", title: "Check-in 藏王深山莊高見屋 & Book晚餐及夜間點燈", detail: "向櫃檯確認夜間點燈接駁及晚餐配合時間", origin: "", destination: "" },
+          { time: "18:00", category: "dinner", title: "晚餐（酒店內）", detail: "已含晚餐，享用山形風味料理", origin: "", destination: "" },
+          { time: "20:00", category: "onsen", title: "藏王樹冰－夜間點燈", detail: "由藏王溫泉步行至纜車站轉搭兩段纜車上山頂賞點燈", origin: "蔵王温泉", destination: "蔵王ロープウェイ 蔵王山麓駅" }
+        ],
+        links: [
+          { label: "仙台市営バス85時刻表", url: "https://akiusato.jp/kannai/pdf/jikoku_shiei.pdf" },
+          { label: "山形～藏王線 Z90．C2 時刻表", url: "https://travel.yamakobus.jp/zh-tw/timetable/routebus-yamagata-zaoline.html" }
+        ],
+        restaurants: {
+          breakfast: [{ name: "界 秋保（酒店內早餐）", note: "已含早餐", query: "星野リゾート 界 秋保" }],
+          lunch: [{ name: "米沢牛の案山子", note: "山形站東口附近超人氣米澤牛專門店", query: "米沢牛の案山子 山形" }],
+          dinner: [{ name: "藏王深山莊高見屋（酒店內晚餐）", note: "已含晚餐，配合樹冰夜間點燈時間", query: "蔵王深山荘 高見屋" }]
+        }
+      },
+      {
+        dayNum: 3,
+        date: "2026/12/26 (週六)",
+        badge: "重頭戲 ♨️",
+        title: "DAY 3 (12/26 週六)：前往銀山溫泉",
+        summary: "是次旅程重頭戲──銀山溫泉，不容有失！（藏王樹冰 8:30 優先場要提前7天搶票）",
+        hotel: "古勢起屋本館 (Kosekiya Bekkan)",
+        hasBreakfast: true,
+        hasDinner: true,
+        hasOnsen: true,
+        timeline: [
+          { time: "07:30", category: "breakfast", title: "早餐（藏王深山莊高見屋 酒店內）", detail: "已含早餐，早起出發睇日間樹冰", origin: "", destination: "" },
+          { time: "08:30-11:30", category: "spot", title: "藏王樹冰（8:30優先場，或9:30-11:30）", detail: "⚠️ 8:30優先場要提前7天搶票，免排長龍上山頂睇雪怪！", origin: "蔵王温泉", destination: "蔵王ロープウェイ 蔵王山麓駅" },
+          { time: "12:20-12:56", category: "bus", title: "山交巴士 Z90．C2（山形～藏王線）藏王溫泉巴士總站 → 山形駅前", detail: "28個站 ¥1200", origin: "蔵王温泉バスターミナル", destination: "山形駅前" },
+          { time: "13:32-14:21", category: "train", title: "JR山形線普通（新庄方面）山形 → 大石田", detail: "前往銀山溫泉轉乘站大石田", origin: "山形駅", destination: "大石田駅" },
+          { time: "14:30-15:30", category: "lunch", title: "午餐（大石田車站內 / 千本糰子 / 車上便當）", detail: "大石田名物千本糰子或車站手打蕎麥麵", origin: "", destination: "" },
+          { time: "15:45", category: "bus", title: "大石田 → 銀山溫泉（酒店專車 booked）", detail: "已預約 15:45 專車（可改 11:10 或 13:40）", origin: "大石田駅", destination: "銀山温泉 古勢起屋本館" },
+          { time: "16:30", category: "hotel", title: "入住古勢起屋本館 & Book晚餐 + 銀山夜景", detail: "黃昏煤氣燈亮起，漫步大正浪漫雪景温泉街", origin: "", destination: "" },
+          { time: "18:30", category: "dinner", title: "晚餐（古勢起屋本館 酒店內）", detail: "已含晚餐，享用尾花澤和牛及山形鄉土料理", origin: "", destination: "" }
+        ],
+        links: [],
+        restaurants: {
+          breakfast: [{ name: "藏王深山莊高見屋（酒店內早餐）", note: "已含早餐", query: "蔵王深山荘 高見屋" }],
+          lunch: [
+            { name: "最上川千本だんご（千本糰子）", note: "大石田超人氣軟糯現做糰子", query: "最上川千本だんご 大石田" },
+            { name: "大石田車站內「ふうりゅう」蕎麥麵", note: "大石田站內手打蕎麥麵", query: "大石田駅" }
+          ],
+          dinner: [{ name: "古勢起屋本館（酒店內晚餐）", note: "已含晚餐，入住時確認用餐時間", query: "古勢起屋本館 銀山温泉" }]
+        }
+      },
+      {
+        dayNum: 4,
+        date: "2026/12/27 (週日)",
+        badge: "JR PASS DAY 1 🚄",
+        title: "DAY 4 (12/27 週日)：回到仙台（JR PASS DAY 1）",
+        summary: "正式啟用 JR東北・南北海道鐵路周遊券（¥32,000），回仙台逛街食牛舌，準備前往盛岡",
+        hotel: "東仙台大都會酒店 (ホテルメトロポリタン仙台イースト)",
+        hasBreakfast: false,
+        hasDinner: false,
+        hasOnsen: false,
+        timeline: [
+          { time: "08:30", category: "breakfast", title: "早餐（古勢起屋本館 酒店內）", detail: "退房前再影多幾張銀山溫泉晨雪靚相", origin: "", destination: "" },
+          { time: "12:30", category: "bus", title: "銀山莊 → 大石田（酒店專車 booked）", detail: "乘搭預約專車返回大石田站", origin: "銀山温泉", destination: "大石田駅" },
+          { time: "13:33-15:29", category: "train", title: "山形新幹線（東京方面）大石田 → 郡山", detail: "9站（JR PASS Day 1 啟用）", origin: "大石田駅", destination: "郡山駅" },
+          { time: "15:45-17:15", category: "lunch", title: "午餐 / 下午茶：郡山名物「奶油盒子」", detail: "福島郡山必食厚切牛奶忌廉多士 (Cream Box)", origin: "", destination: "" },
+          { time: "17:50-18:25", category: "train", title: "東北新幹線（仙台宮城方面）郡山 → 仙台", detail: "2站，抵達後入住仙台站直結的東仙台大都會酒店", origin: "郡山駅", destination: "仙台駅" },
+          { time: "19:00", category: "dinner", title: "晚餐：仙台牛舌 4 選 1", detail: "選擇：閣（米芝蓮）/ 司 / 善治郎（最出名）/ 利久", origin: "", destination: "" }
+        ],
+        links: [],
+        restaurants: {
+          breakfast: [{ name: "古勢起屋本館（酒店內早餐）", note: "日式旅館早餐", query: "古勢起屋本館 銀山温泉" }],
+          lunch: [{ name: "ロミオ クリームボックス（郡山奶油盒子）", note: "郡山站內/S-PAL購買福島靈魂美食 Cream Box", query: "クリームボックス 郡山駅" }],
+          dinner: [
+            { name: "牛たん料理 閣 ブランドーム本店", note: "米芝蓮推薦！必食牛舌刺身與炭燒牛舌", query: "牛たん料理 閣 ブランドーム本店" },
+            { name: "牛タン焼専門店 司 西口名掛丁店", note: "熟成澳洲和牛牛舌，多汁彈牙", query: "牛タン焼専門店 司 西口名掛丁店" },
+            { name: "たんや善治郎 仙台駅牛たん通り店", note: "仙台最出名！厚切炭火牛舌定食", query: "たんや善治郎 仙台駅牛たん通り店" },
+            { name: "牛たん炭焼 利久 仙台駅店", note: "位於仙台站3樓牛舌通，交通最方便", query: "牛たん炭焼 利久 仙台駅店" }
+          ]
+        }
+      },
+      {
+        dayNum: 5,
+        date: "2026/12/28 (週一)",
+        badge: "JR PASS DAY 2 ⛴️",
+        title: "DAY 5 (12/28 週一)：前往盛岡（JR PASS DAY 2）",
+        summary: "前往盛岡之前，先把日本三景之一仙台松島攻略下來！晚上到盛岡酒店取回 Day 1 寄出的大件行李",
+        hotel: "格里茲高級酒店盛岡 (GRIDS PREMIUM HOTEL MORIOKA)",
+        hasBreakfast: true,
+        hasDinner: false,
+        hasOnsen: false,
+        timeline: [
+          { time: "08:00", category: "breakfast", title: "早餐：仙台朝市 或 松島魚市場（牡蠣漢堡）", detail: "朝早先去仙台朝市或直去松島食新鮮海鮮", origin: "", destination: "" },
+          { time: "09:00-09:39", category: "train", title: "JR仙石線（高城町方面）仙台 → 松島海岸站", detail: "15站，抵達日本三景松島", origin: "仙台駅", destination: "松島海岸駅" },
+          { time: "09:45", category: "spot", title: "五大堂參拜", detail: "松島海岸站步行約6分鐘，經典紅橋與木造佛堂", origin: "松島海岸駅", destination: "五大堂 松島" },
+          { time: "10:00-11:00", category: "spot", title: "「仁王丸」松島灣觀光船（航程 50 分鐘）", detail: "乘大型遊覽船近距離欣賞松島灣內奇岩小島", origin: "松島海岸駅", destination: "松島島巡り観光船企業組合" },
+          { time: "11:30", category: "lunch", title: "午餐：松島魚市場 烤牡蠣屋「牡蠣吃到飽」", detail: "11:30進店避開正午排隊人潮，推薦烤牡蠣放題或新鮮海鮮丼", origin: "", destination: "" },
+          { time: "12:30", category: "spot", title: "步行前往長達 252 公尺紅色「福浦橋」（遇見之橋）", detail: "漫步跨海紅橋欣賞松島灣海景", origin: "松島さかな市場", destination: "福浦橋" },
+          { time: "15:50-16:28", category: "train", title: "JR仙石線（青葉通方面）松島海岸站 → 仙台", detail: "15站（備選：16:05-16:43），返仙台酒店取回隨身行李", origin: "松島海岸駅", destination: "仙台駅" },
+          { time: "17:19-17:58", category: "train", title: "東北新幹線（新青森方面）仙台 → 盛岡", detail: "1站（JR PASS Day 2）", origin: "仙台駅", destination: "盛岡駅" },
+          { time: "18:00-18:30", category: "hotel", title: "格里茲高級酒店盛岡 Check-in 並取回寄送行李", detail: "在酒店櫃檯取回 Day 1 從仙台寄來的行李箱", origin: "", destination: "" },
+          { time: "18:30-20:00", category: "dinner", title: "晚餐：盛岡冷麵・燒肉（盛樓閣 / 大同苑）", detail: "盛岡站前享用炭火燒肉與Q彈盛岡冷麵", origin: "", destination: "" },
+          { time: "20:00-21:00", category: "shop", title: "逛街（盛岡車站 Fesan）", detail: "逛車站商場買手信及明日早餐", origin: "", destination: "" }
+        ],
+        links: [],
+        restaurants: {
+          breakfast: [
+            { name: "仙台朝市", note: "仙台站西口步行3分鐘，海鮮丼及現炸可樂餅", query: "仙台朝市" },
+            { name: "松島魚市場（牡蠣漢堡）", note: "松島名物現炸牡蠣漢堡", query: "松島さかな市場" }
+          ],
+          lunch: [{ name: "松島さかな市場 焼がきハウス（烤牡蠣吃到飽）", note: "11:30進店避開人潮，烤牡蠣放題或海鮮丼", query: "松島さかな市場 焼がきハウス" }],
+          dinner: [
+            { name: "盛楼閣（盛岡冷麵・燒肉）", note: "盛岡站對面2樓，必點烤肉拼盤＋盛岡冷麵", query: "盛楼閣 盛岡" },
+            { name: "大同苑 盛岡駅前店", note: "老字號和牛燒肉與蔥香牛舌", query: "大同苑 盛岡駅前店" }
+          ]
+        }
+      },
+      {
+        dayNum: 6,
+        date: "2026/12/29 (週二)",
+        badge: "JR PASS DAY 3 🌃",
+        title: "DAY 6 (12/29 週二)：前往函館（JR PASS DAY 3）",
+        summary: "早點出發前往函館，東北新幹線有一定抗雪能力，如出現變故仍進可攻退可守；善用 OMO5 住宿者限定免費周遊巴士",
+        hotel: "OMO5 函館 by 星野集團 (OMO5 Hakodate)",
+        hasBreakfast: false,
+        hasDinner: false,
+        hasOnsen: true,
+        timeline: [
+          { time: "08:30", category: "breakfast", title: "早餐（格里茲高級酒店盛岡 酒店內）", detail: "已含早餐，餐後將大喼寄存盛岡酒店（明晚回來住）", origin: "", destination: "" },
+          { time: "10:29-12:15", category: "train", title: "東北・北海道新幹線（新函館北斗方面）盛岡 → 新函館北斗", detail: "2站，穿越青函海底隧道抵達北海道（JR PASS Day 3）", origin: "盛岡駅", destination: "新函館北斗駅" },
+          { time: "12:35-12:50", category: "train", title: "函館快線（函館方面）新函館北斗 → 函館", detail: "2站，抵達 JR 函館站", origin: "新函館北斗駅", destination: "函館駅" },
+          { time: "13:30", category: "lunch", title: "午餐 / 甜點：Angelique Voyage", detail: "前往元町品嚐賞味期限30分鐘士多啤梨可麗餅與松露朱古力", origin: "", destination: "" },
+          { time: "17:30", category: "dinner", title: "晚餐：村上海膽（うに むらかみ 函館本店）", detail: "無添加明礬極品生海膽丼", origin: "", destination: "" },
+          { time: "19:30", category: "onsen", title: "函館山百萬夜景 + 返 OMO5 浸溫泉", detail: "乘 OMO5 住宿者限定免費周遊巴士（ルート2 / ルート3）直達函館山纜車站", origin: "OMO5函館 by 星野リゾート", destination: "函館山ロープウェイ 山麓駅" }
+        ],
+        links: [],
+        restaurants: {
+          breakfast: [{ name: "格里茲高級酒店盛岡（酒店內早餐）", note: "岩手縣產食材自助早餐", query: "グリッズプレミアムホテル盛岡" }],
+          lunch: [{ name: "アンジェリック・ヴォヤージュ (Angelique Voyage)", note: "元町超人氣可麗餅及松露朱古力", query: "アンジェリック・ヴォヤージュ 函館" }],
+          dinner: [{ name: "うに むらかみ 函館本店（村上海膽）", note: "無添加明礬海膽專門店，入口即化超鮮甜", query: "うに むらかみ 函館本店" }]
+        }
+      },
+      {
+        dayNum: 7,
+        date: "2026/12/30 (週三)",
+        badge: "JR PASS DAY 4 🎣",
+        title: "DAY 7 (12/30 週三)：回到盛岡（JR PASS DAY 4）",
+        summary: "遊覽五稜郭公園及大沼公園體驗冰上釣魚，傍晚搭新幹線返回盛岡取回行李",
+        hotel: "格里茲高級酒店盛岡 (GRIDS PREMIUM HOTEL MORIOKA)",
+        hasBreakfast: false,
+        hasDinner: false,
+        hasOnsen: false,
+        timeline: [
+          { time: "08:00", category: "breakfast", title: "早餐：函館朝市", detail: "OMO5 步行約3分鐘即達函館朝市，食海鮮丼及活釣墨魚", origin: "", destination: "" },
+          { time: "09:30", category: "bus", title: "五稜郭公園（乘 OMO5 酒店免費穿梭巴 ルート1）", detail: "搭酒店周遊巴士 Route 1（車程約20分鐘）直達五稜郭公園賞星形雪景", origin: "OMO5函館 by 星野リゾート", destination: "五稜郭公園" },
+          { time: "11:30", category: "spot", title: "大沼公園（冰上釣魚體驗）", detail: "前往大沼國定公園體驗結冰湖面釣西太公魚", origin: "五稜郭駅", destination: "大沼公園駅" },
+          { time: "14:00", category: "lunch", title: "午餐：Angelique Voyage / 函館站前美食", detail: "返回函館市區用膳及取行李", origin: "", destination: "" },
+          { time: "16:55-17:14", category: "train", title: "函館本線 函館 → 新函館北斗", detail: "2個站", origin: "函館駅", destination: "新函館北斗駅" },
+          { time: "17:26-19:13", category: "train", title: "北海道新幹線／東北新幹線 新函館北斗 → 盛岡", detail: "2個站（JR PASS Day 4）", origin: "新函館北斗駅", destination: "盛岡駅" },
+          { time: "19:30-21:00", category: "dinner", title: "晚餐：盛樓閣 / 大同苑", detail: "返盛岡酒店取回大喼並享用晚餐", origin: "", destination: "" },
+          { time: "21:00-22:00", category: "shop", title: "逛街（盛岡車站）", detail: "購買明日除夕早餐", origin: "", destination: "" }
+        ],
+        links: [],
+        restaurants: {
+          breakfast: [{ name: "函館朝市（きくよ食堂 / 驛二市場釣墨魚）", note: "新鮮海膽、三文魚子、帆立貝丼", query: "函館朝市" }],
+          lunch: [{ name: "アンジェリック・ヴォヤージュ (Angelique Voyage)", note: "回程前再食一次夢幻可麗餅", query: "アンジェリック・ヴォヤージュ 函館" }],
+          dinner: [{ name: "盛楼閣 / 大同苑（盛岡站前）", note: "返到盛岡食燒肉冷麵", query: "盛楼閣 盛岡" }]
+        }
+      },
+      {
+        dayNum: 8,
+        date: "2026/12/31 (週四 大除夕)",
+        badge: "JR PASS DAY 5 ⚡",
+        title: "DAY 8 (12/31 週四)：氣仙沼寶可夢列車之旅（JR PASS DAY 5）",
+        summary: "除夕搭乘可愛「POKÉMON with YOU」皮卡丘主題列車前往氣仙沼集章換限定禮物！晚上留意除夕多數牛舌店休息，改食仙令鮨壽司",
+        hotel: "格里茲高級酒店盛岡 (GRIDS PREMIUM HOTEL MORIOKA)",
+        hasBreakfast: false,
+        hasDinner: false,
+        hasOnsen: false,
+        timeline: [
+          { time: "07:30", category: "breakfast", title: "早餐：NewDays 盛岡Fesan店（6:00開）", detail: "盛岡站內便利店買早餐及熱飲", origin: "", destination: "" },
+          { time: "08:02-08:29", category: "train", title: "東北新幹線 盛岡 → 一之關", detail: "JR PASS Day 5", origin: "盛岡駅", destination: "一ノ関駅" },
+          { time: "09:00-10:45", category: "spot", title: "一之關車站打卡 & 掃限定手信便當", detail: "西口站內「ぐるっと遊 一ノ関駅店」買斎藤松月堂前澤牛燒肉便當、藤星一口麻糬御膳、寶可夢列車限定周邊（吊飾、筆記本、手帕）", origin: "", destination: "" },
+          { time: "11:00-13:14", category: "train", title: "POKÉMON with YOU 列車：一之關 → 氣仙沼", detail: "乘搭比卡超主題觀光列車（大船渡線），車廂內盡情影相！", origin: "一ノ関駅", destination: "気仙沼駅" },
+          { time: "13:14-14:20", category: "spot", title: "氣仙沼站蓋章兌換原創寶可夢小禮物", detail: "蓋好「集章護照」專屬圖章，找站員蓋「出站紀念章」兌換原創寶可夢徽章或明信片", origin: "", destination: "" },
+          { time: "14:50-16:51", category: "train", title: "POKÉMON with YOU 列車：氣仙沼 → 一之關", detail: "乘搭寶可夢列車返回一之關", origin: "気仙沼駅", destination: "一ノ関駅" },
+          { time: "17:00-18:45", category: "shop", title: "一之關補買伴手禮或打卡", detail: "站內選購岩手名產", origin: "", destination: "" },
+          { time: "19:02-19:44", category: "train", title: "東北新幹線 一之關 → 盛岡", detail: "返回盛岡站", origin: "一ノ関駅", destination: "盛岡駅" },
+          { time: "20:00", category: "dinner", title: "晚餐：仙令鮨（除夕晚餐）", detail: "因大除夕牛舌店多數不開門，享用新鮮壽司迎跨年！", origin: "", destination: "" }
+        ],
+        links: [
+          { label: "POKÉMON with YOU 列車官網", url: "https://www.jreast.co.jp/zh-CHT/multi/joyful/pokemon.html" }
+        ],
+        restaurants: {
+          breakfast: [{ name: "NewDays 盛岡フェザン店（6:00開）", note: "盛岡站內便利店", query: "NewDays 盛岡フェザン店" }],
+          lunch: [{ name: "斎藤松月堂 前澤牛燒肉便當（ぐるっと遊 一ノ関駅店）", note: "一之關站西口購買，於寶可夢列車上享用", query: "ぐるっと遊 一ノ関駅店" }],
+          dinner: [{ name: "仙令鮨 盛岡フェザン店", note: "除夕牛舌店多數休息，食新鮮握壽司", query: "仙令鮨 盛岡フェザン店" }]
+        }
+      },
+      {
+        dayNum: 9,
+        date: "2027/01/01 (週五 元旦)",
+        badge: "JR PASS DAY 6 🎍",
+        title: "DAY 9 (01/01 週五)：盛岡近郊・角館＆秋田（JR PASS DAY 6）",
+        summary: "元旦遊覽陸奧小京都「角館」武家屋敷雪景 + 秋田鄉土料理，已 book 11:30「和のゐ 角館 米蔵」午餐，晚上返回仙台",
+        hotel: "東仙台大都會酒店 (ホテルメトロポリタン仙台イースト)",
+        hasBreakfast: false,
+        hasDinner: false,
+        hasOnsen: false,
+        timeline: [
+          { time: "07:58-08:45", category: "train", title: "秋田新幹線 盛岡 → 角館", detail: "備選班次：8:48-9:35 或 10:57-11:41（JR PASS Day 6 最後一日）", origin: "盛岡駅", destination: "角館駅" },
+          { time: "08:45", category: "breakfast", title: "早餐：Michel 石窯麵包店 或 閘內海膽便當", detail: "Michel 石窯麵包店（7:30開，建議前一日買定1月1日早餐）或閘內買海膽便當", origin: "", destination: "" },
+          { time: "09:00-11:00", category: "spot", title: "角館武家屋敷雪景散步", detail: "黑板塀配白雪，感受元旦寧靜小京都氛圍", origin: "角館駅", destination: "角館武家屋敷通り" },
+          { time: "11:30-13:00", category: "lunch", title: "午餐：和のゐ 角館 米蔵（已 book 11:30）", detail: "已預約 11:30！於歷史米倉改建餐廳享用秋田料理", origin: "", destination: "" },
+          { time: "13:28-14:12", category: "train", title: "秋田新幹線 角館 → 秋田", detail: "前往秋田市區", origin: "角館駅", destination: "秋田駅" },
+          { time: "14:30-16:00", category: "shop", title: "秋田市區逛街（AKITA KURASU 等）", detail: "秋田站大樓 Topico 逛街及品嚐秋田地酒", origin: "", destination: "" },
+          { time: "16:15-18:00", category: "dinner", title: "晚餐：秋田長屋酒場 / 秋田比内地鶏や", detail: "長屋酒場（22:00關，21:00 L.O.）/ 比内地鶏や（注意年末/元旦部分18:00關）", origin: "", destination: "" },
+          { time: "18:18-19:48", category: "train", title: "秋田新幹線 秋田 → 盛岡（尾2/3班車）", detail: "返回盛岡站取寄存行李", origin: "秋田駅", destination: "盛岡駅" },
+          { time: "20:50-21:30", category: "train", title: "東北新幹線 盛岡 → 仙台", detail: "返回仙台，入住東仙台大都會酒店", origin: "盛岡駅", destination: "仙台駅" }
+        ],
+        links: [],
+        restaurants: {
+          breakfast: [{ name: "石窯パン工房ミッシェル 盛岡フェザン店", note: "7:30開，建議前一日買定1月1日早餐", query: "ミッシェル 盛岡フェザン店" }],
+          lunch: [{ name: "和のゐ 角館 米蔵（已 book 11:30）", note: "已預約 11:30！百年米倉改建特色餐廳", query: "和のゐ 角館" }],
+          dinner: [
+            { name: "秋田長屋酒場", note: "22:00關（21:00 L.O.），超有氣氛秋田鄉土居酒屋", query: "秋田長屋酒場" },
+            { name: "秋田比内地鶏や トピコ店", note: "極品炭火比內地雞親子丼（留意元旦18:00關）", query: "秋田比内地鶏や トピコ店" }
+          ]
+        }
+      },
+      {
+        dayNum: 10,
+        date: "2027/01/02 (週六)",
+        badge: "甜蜜返港 ✈️",
+        title: "DAY 10 (01/02 週六)：仙台最後衝刺＆準備返港",
+        summary: "收拾好行李，把行李的空位填滿！返程比去程多10kg，且可增加一件寄艙行李，早上可以去 3COINS 買大型托運袋",
+        hotel: "香港溫暖的家 ❤️",
+        hasBreakfast: false,
+        hasDinner: false,
+        hasOnsen: false,
+        timeline: [
+          { time: "08:30", category: "breakfast", title: "早餐：Date Cafe O'rder（仙台站內）", detail: "位於仙台站2樓，享用宮城特色飯糰套餐及咖啡", origin: "", destination: "" },
+          { time: "10:00-12:00", category: "shop", title: "仙台站最後購物（3COINS 買托運袋掃貨）", detail: "返程多10kg兼可加一件寄艙行李，去 3COINS 買大容量托運袋裝滿戰利品！", origin: "", destination: "" },
+          { time: "13:00", category: "train", title: "出發前往仙台機場（最遲 13:40 搭 Access線）", detail: "⚠️ 最遲 13:40 一定要上車前往仙台機場！", origin: "仙台駅", destination: "仙台空港駅" },
+          { time: "14:20", category: "spot", title: "抵達仙台機場辦理登機及免稅店購物", detail: "托運多件戰利品行李並逛機場免稅店", origin: "", destination: "" },
+          { time: "16:20", category: "train", title: "上機返港", detail: "帶著滿滿甜蜜雪國回憶起飛", origin: "", destination: "" },
+          { time: "21:05", category: "hotel", title: "平安回到香港家中", detail: "圓滿結束 10 天 9 夜東北・函館浪漫之旅！", origin: "", destination: "" }
+        ],
+        links: [],
+        restaurants: {
+          breakfast: [{ name: "Date Cafe O'rder（仙台駅）", note: "仙台站2樓，宮城縣產食材早餐", query: "ダテカフェオーダー 仙台駅" }],
+          lunch: [{ name: "仙台站牛舌通 / 仙台機場餐廳", note: "登機前最後一餐日本美食", query: "仙台空港 レストラン" }],
+          dinner: [{ name: "香港家中晚餐", note: "返到溫暖屋企", query: "Hong Kong International Airport" }]
+        }
+      }
+    ];
+
+    // ==================== 預設執喼清單 ====================
+    const DEFAULT_PACKING = [
+      { id: "p1", cat: "docs", text: "特區護照（有效期6個月以上）", checked: false },
+      { id: "p2", cat: "docs", text: "Visit Japan Web 截圖 (入境+海關 QR Code)", checked: false },
+      { id: "p3", cat: "docs", text: "JR 東北・南北海道鐵路周遊券兌換券 (¥32,000)", checked: false },
+      { id: "p4", cat: "docs", text: "全部酒店確認信 + 機票 + 旅遊保單", checked: false },
+      { id: "p5", cat: "docs", text: "銀山溫泉專車預約確認 (12/26 15:45 & 12/27 12:30)", checked: false },
+      { id: "p6", cat: "docs", text: "和のゐ 角館 米蔵 1/1 11:30 預約確認", checked: false },
+      { id: "p7", cat: "docs", text: "日圓現金（預備巴士散紙 ¥160/¥430/¥940/¥1,200）+ 信用卡 + Suica", checked: false },
+      { id: "p8", cat: "clothes", text: "防風防水長羽絨外套", checked: false },
+      { id: "p9", cat: "clothes", text: "發熱內衣 / 羊毛底層衣 (4–5件替換)", checked: false },
+      { id: "p10", cat: "clothes", text: "防水防滑雪靴（深坑紋鞋底，應付藏王/函館結冰路面）", checked: false },
+      { id: "p11", cat: "clothes", text: "防水觸控手套 + 遮耳冷帽 + 頸巾", checked: false },
+      { id: "p12", cat: "clothes", text: "貼式暖包 & 手握暖包（貼手機背面防低溫關機）", checked: false },
+      { id: "p13", cat: "clothes", text: "摺疊過夜旅行袋（Day 1 寄大喼去盛岡後去秋保/藏王/銀山用）", checked: false },
+      { id: "p14", cat: "tech", text: "行動電源 (尿袋，必須隨身帶上機)", checked: false },
+      { id: "p15", cat: "tech", text: "充電線 + 兩腳扁插充電器", checked: false },
+      { id: "p16", cat: "tech", text: "相機電池抗低溫備用電池 + 記憶卡", checked: false },
+      { id: "p17", cat: "tech", text: "日本上網 SIM 卡 / eSIM / 漫遊數據", checked: false },
+      { id: "p18", cat: "care", text: "高保濕面霜 + 潤唇膏 + 護手霜（東北乾燥暖氣強）", checked: false },
+      { id: "p19", cat: "care", text: "個人常備藥品（感冒藥、止痛藥、腸胃藥、暈車藥、膠布）", checked: false }
+    ];
+
+    // ==================== 狀態管理 ====================
+    const STORAGE_KEYS = {
+      ITINERARY: "shing_mama_v3_fixed_itinerary",
+      EXPENSES: "shing_mama_v3_fixed_expenses",
+      PACKING: "shing_mama_v3_fixed_packing",
+      RATE: "shing_mama_v3_fixed_rate",
+      MEMO: "shing_mama_v3_fixed_memo"
+    };
+
+    let itineraryData = [];
+    let expensesData = [];
+    let packingData = [];
+    let exchangeRate = 0.052; // 1 JPY = 0.052 HKD
+    let selectedDayFilter = "ALL";
+    let currentEditingDayIndex = null;
+    let pendingUploadImageBase64 = null;
+
+    function initApp() {
+      createSnowflakes();
+
+      const savedItinerary = localStorage.getItem(STORAGE_KEYS.ITINERARY);
+      itineraryData = savedItinerary ? JSON.parse(savedItinerary) : JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
+
+      const savedExpenses = localStorage.getItem(STORAGE_KEYS.EXPENSES);
+      expensesData = savedExpenses ? JSON.parse(savedExpenses) : [];
+
+      const savedPacking = localStorage.getItem(STORAGE_KEYS.PACKING);
+      packingData = savedPacking ? JSON.parse(savedPacking) : JSON.parse(JSON.stringify(DEFAULT_PACKING));
+
+      const savedRate = localStorage.getItem(STORAGE_KEYS.RATE);
+      if (savedRate) {
+        exchangeRate = parseFloat(savedRate);
+        document.getElementById("exchange-rate-input").value = exchangeRate;
+      }
+
+      const savedMemo = localStorage.getItem(STORAGE_KEYS.MEMO);
+      if (savedMemo) {
+        document.getElementById("personal-memo").value = savedMemo;
+      }
+
+      renderDayPills();
+      renderItinerary();
+      renderExpenses();
+      renderPacking();
+    }
+
+    function createSnowflakes() {
+      const container = document.getElementById("snow-container");
+      const flakes = ["❄", "❅", "❆", "•"];
+      for (let i = 0; i < 18; i++) {
+        const span = document.createElement("span");
+        span.className = "snowflake";
+        span.textContent = flakes[i % flakes.length];
+        span.style.left = Math.random() * 100 + "%";
+        span.style.fontSize = (Math.random() * 10 + 8) + "px";
+        span.style.animationDuration = (Math.random() * 5 + 4) + "s";
+        span.style.animationDelay = (Math.random() * 5) + "s";
+        container.appendChild(span);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("opacity-0");
+      setTimeout(() => toast.classList.add("opacity-0"), 2200);
+    }
+
+    function switchTab(tabName) {
+      ["itinerary", "expenses", "packing", "tips"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add("hidden");
+        const btn = document.getElementById(`nav-${t}`);
+        btn.classList.remove("text-rose-600", "font-bold");
+        btn.classList.add("text-slate-500", "font-medium");
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      activeBtn.classList.remove("text-slate-500", "font-medium");
+      activeBtn.classList.add("text-rose-600", "font-bold");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== 行程渲染 (含分類專屬圖示 + Google Maps 交通路線按鈕) ====================
+    function renderDayPills() {
+      const container = document.getElementById("day-pills");
+      let html = `
+        <button onclick="selectDayFilter('ALL')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+          selectedDayFilter === "ALL"
+            ? "bg-slate-900 text-white shadow-sm"
+            : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300"
+        }">全部顯示 (10日)</button>
+      `;
+      itineraryData.forEach(day => {
+        const isActive = selectedDayFilter === day.dayNum;
+        const shortDate = day.date.split(" ")[0].slice(5); // e.g. 12/24
+        html += `
+          <button onclick="selectDayFilter(${day.dayNum})" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+            isActive
+              ? "bg-rose-600 text-white shadow-sm"
+              : "bg-white text-slate-600 border border-slate-200 hover:border-rose-300"
+          }">Day ${day.dayNum} (${shortDate})</button>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function selectDayFilter(val) {
+      selectedDayFilter = val;
+      renderDayPills();
+      renderItinerary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleAmenity(dayIndex, field) {
+      itineraryData[dayIndex][field] = !itineraryData[dayIndex][field];
+      saveItineraryStorage();
+      renderItinerary();
+      showToast("已更新酒店餐飲/溫泉標籤 ✨");
+    }
+
+    function saveItineraryStorage() {
+      localStorage.setItem(STORAGE_KEYS.ITINERARY, JSON.stringify(itineraryData));
+    }
+
+    function buildTransitMapsUrl(origin, destination) {
+      const params = new URLSearchParams({
+        api: "1",
+        travelmode: "transit"
+      });
+      if (origin) params.set("origin", origin);
+      if (destination) params.set("destination", destination);
+      return `https://www.google.com/maps/dir/?${params.toString()}`;
+    }
+
+    function renderItinerary() {
+      const listContainer = document.getElementById("itinerary-list");
+      const filteredDays = selectedDayFilter === "ALL"
+        ? itineraryData
+        : itineraryData.filter(d => d.dayNum === selectedDayFilter);
+
+      listContainer.innerHTML = filteredDays.map(day => {
+        const realIndex = itineraryData.findIndex(d => d.dayNum === day.dayNum);
+
+        const timelineHtml = day.timeline.map((item, idx) => {
+          const catKey = item.category && CATEGORY_META[item.category] ? item.category : "spot";
+          const meta = CATEGORY_META[catKey];
+          const hasRoute = Boolean((item.origin && item.origin.trim()) || (item.destination && item.destination.trim()));
+          const transitUrl = hasRoute ? buildTransitMapsUrl(item.origin.trim(), item.destination.trim()) : "";
+
+          return `
+            <div class="relative pl-7 pb-4 ${idx === day.timeline.length - 1 ? "pb-0" : "border-l-2 border-slate-200"} ml-2.5">
+              <!-- 分類專屬圓點圖示 -->
+              <span class="absolute -left-[13px] top-0 w-6 h-6 rounded-full ${meta.dotBg} text-white text-xs flex items-center justify-center border-2 border-white shadow-sm">
+                ${meta.icon}
+              </span>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-black px-2 py-0.5 rounded bg-slate-100 text-slate-800">${escapeHtml(item.time)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${meta.badgeBg}">${meta.icon} ${meta.label}</span>
+              </div>
+
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base mt-1 leading-snug">
+                ${escapeHtml(item.title)}
+              </h4>
+
+              ${item.detail ? `
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  ${escapeHtml(item.detail)}
+                </p>
+              ` : ""}
+
+              ${hasRoute ? `
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                  <div class="text-xs text-indigo-950 font-semibold">
+                    ${item.origin ? `<span>${escapeHtml(item.origin)}</span>` : ""}
+                    ${item.origin && item.destination ? `<span class="mx-1 text-indigo-400">➔</span>` : ""}
+                    ${item.destination ? `<span>${escapeHtml(item.destination)}</span>` : ""}
+                  </div>
+                  <a href="${transitUrl}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold shadow-sm transition">
+                    <span>🗺️</span>
+                    <span>Google Maps 路線</span>
+                  </a>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+
+        const renderMealSlot = (mealKey, mealLabel, badgeColor) => {
+          const items = day.restaurants[mealKey] || [];
+          if (items.length === 0) {
+            return `
+              <div class="p-2.5 rounded-xl bg-slate-50/70 border border-dashed border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-bold ${badgeColor}">${mealLabel}：暫未安排</span>
+                <button onclick="openAddRestaurantModal(${realIndex}, '${mealKey}')" class="text-xs font-bold text-rose-600 hover:underline">+ 新增</button>
+              </div>
+            `;
+          }
+          return `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black px-2 py-0.5 rounded-md ${badgeColor}">${mealLabel}</span>
+                <button onclick="openAddRestaurantModal(${realIndex}, '${mealKey}')" class="text-[11px] font-bold text-slate-500 hover:text-rose-600">+ 加多間</button>
+              </div>
+              ${items.map((r, rIdx) => {
+                const mapsQuery = encodeURIComponent(r.query || r.name);
+                const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+                return `
+                  <div class="p-3 rounded-xl bg-amber-50/45 border border-amber-100/90 flex items-center justify-between gap-2.5">
+                    <div class="min-w-0 flex-1">
+                      <div class="font-bold text-slate-900 text-sm">${escapeHtml(r.name)}</div>
+                      ${r.note ? `<p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(r.note)}</p>` : ""}
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-sm transition">
+                        <span>📍</span>
+                        <span>Google Maps 導航</span>
+                      </a>
+                      <button onclick="deleteRestaurant(${realIndex}, '${mealKey}', ${rIdx})" title="刪除餐廳"
+                        class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition text-xs">
+                        🗑️
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        };
+
+        const linksHtml = (day.links && day.links.length > 0) ? `
+          <div class="pt-3 border-t border-slate-100">
+            <h3 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">🔗 實用時刻表與官方參考連結</h3>
+            <div class="flex flex-wrap gap-2">
+              ${day.links.map(lk => `
+                <a href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                  <span>🌐</span>
+                  <span>${escapeHtml(lk.label)}</span>
+                </a>
+              `).join("")}
+            </div>
+          </div>
+        ` : "";
+
+        return `
+          <article class="trip-card overflow-hidden">
+            <!-- 每日大標題 Header -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-rose-500/30 border border-rose-400/30 text-rose-100 font-bold">
+                  ${escapeHtml(day.badge)}
+                </span>
+                <button onclick="openEditDayModal(${realIndex})"
+                  class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-sm transition">
+                  ✏️ 編輯本日
+                </button>
+              </div>
+              <h2 class="text-lg sm:text-xl font-black text-white leading-snug tracking-tight">
+                ${escapeHtml(day.title)}
+              </h2>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-5">
+              <!-- 行程概要 -->
+              ${day.summary ? `
+                <div class="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200/80 text-xs sm:text-sm text-rose-950 leading-relaxed">
+                  <span class="font-black text-rose-700">📌 行程概要：</span>${escapeHtml(day.summary)}
+                </div>
+              ` : ""}
+
+              <!-- 住宿酒店與早晚餐/溫泉標籤 -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                <div class="flex items-start gap-2">
+                  <span class="text-base">🏨</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">住宿酒店</div>
+                    <div class="font-bold text-slate-900 text-sm sm:text-base mt-0.5">${escapeHtml(day.hotel)}</div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button onclick="toggleAmenity(${realIndex}, 'hasBreakfast')"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                      day.hasBreakfast ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-white text-slate-400 border-slate-200"
+                    }">
+                    ${day.hasBreakfast ? "🍳 含早餐 ✅" : "🍳 含早餐 ❌"}
+                  </button>
+                  <button onclick="toggleAmenity(${realIndex}, 'hasDinner')"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                      day.hasDinner ? "bg-rose-100 text-rose-900 border-rose-300" : "bg-white text-slate-400 border-slate-200"
+                    }">
+                    ${day.hasDinner ? "🍱 含晚餐 ✅" : "🍱 含晚餐 ❌"}
+                  </button>
+                  <button onclick="toggleAmenity(${realIndex}, 'hasOnsen')"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                      day.hasOnsen ? "bg-sky-100 text-sky-900 border-sky-300" : "bg-white text-slate-400 border-slate-200"
+                    }">
+                    ${day.hasOnsen ? "♨️ 有溫泉 ✅" : "♨️ 有溫泉 ❌"}
+                  </button>
+                </div>
+              </div>
+
+              <!-- 每日詳細時間軸 -->
+              <div>
+                <h3 class="text-sm font-black text-slate-800 mb-3 flex items-center gap-1.5">
+                  <span>🗺️ 行程時間表與交通路線</span>
+                </h3>
+                <div class="pt-1">
+                  ${timelineHtml}
+                </div>
+              </div>
+
+              <!-- 想食餐廳清單 -->
+              <div class="pt-3 border-t border-slate-100">
+                <h3 class="text-sm font-black text-slate-800 mb-3 flex items-center gap-1.5">
+                  <span>🍽️ 想食餐廳（早／午／晚餐）</span>
+                </h3>
+                <div class="space-y-3.5">
+                  ${renderMealSlot("breakfast", "🍳 早餐", "bg-amber-100 text-amber-800")}
+                  ${renderMealSlot("lunch", "🍱 午餐", "bg-emerald-100 text-emerald-800")}
+                  ${renderMealSlot("dinner", "🍽️ 晚餐", "bg-indigo-100 text-indigo-800")}
+                </div>
+              </div>
+
+              ${linksHtml}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // ==================== 編輯本日行程 Modal 邏輯 ====================
+    function openEditDayModal(dayIndex) {
+      currentEditingDayIndex = dayIndex;
+      const day = itineraryData[dayIndex];
+      document.getElementById("edit-modal-header").textContent = `✏️ 編輯 Day ${day.dayNum} (${day.date})`;
+
+      const body = document.getElementById("edit-modal-body");
+      body.innerHTML = `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">當日大標題</label>
+            <input id="edit-day-title" type="text" value="${escapeHtml(day.title)}"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-900 focus:border-rose-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">住宿酒店</label>
+            <input id="edit-day-hotel" type="text" value="${escapeHtml(day.hotel)}"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-rose-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">行程概要</label>
+            <textarea id="edit-day-summary" rows="2"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-rose-500 focus:outline-none">${escapeHtml(day.summary || "")}</textarea>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-3 border-t border-slate-200">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-black text-slate-700">🗺️ 行程項目（可自訂圖示類型與 Google Maps 起終點）</label>
+            <button type="button" onclick="addTimelineRowInModal()" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">
+              + 新增項目
+            </button>
+          </div>
+          <div id="edit-timeline-rows" class="space-y-2.5">
+            ${day.timeline.map(t => renderEditTimelineRow(t)).join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("edit-day-modal").classList.remove("hidden");
+    }
+
+    function renderEditTimelineRow(item) {
+      const catOptions = Object.entries(CATEGORY_META).map(([key, meta]) =>
+        `<option value="${key}" ${item.category === key ? "selected" : ""}>${meta.icon} ${meta.label}</option>`
+      ).join("");
+
+      return `
+        <div class="timeline-edit-row p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center gap-2">
+            <input type="text" placeholder="時間 (如 10:30)" value="${escapeHtml(item.time)}"
+              class="tl-time w-24 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold" />
+            <select class="tl-category rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold">
+              ${catOptions}
+            </select>
+            <button type="button" onclick="this.closest('.timeline-edit-row').remove()" class="ml-auto text-rose-500 hover:text-rose-700 px-1.5 text-xs font-bold">✕</button>
+          </div>
+          <input type="text" placeholder="標題 (如 仙台機場 → 仙台站)" value="${escapeHtml(item.title)}"
+            class="tl-title w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
+          <input type="text" placeholder="備註詳情 (如 7個站 ¥672)" value="${escapeHtml(item.detail || "")}"
+            class="tl-detail w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" placeholder="Maps 起點 (選填)" value="${escapeHtml(item.origin || "")}"
+              class="tl-origin rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs" />
+            <input type="text" placeholder="Maps 終點 (填寫即顯示路線掣)" value="${escapeHtml(item.destination || "")}"
+              class="tl-destination rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs" />
+          </div>
+        </div>
+      `;
+    }
+
+    function addTimelineRowInModal() {
+      const container = document.getElementById("edit-timeline-rows");
+      const div = document.createElement("div");
+      div.innerHTML = renderEditTimelineRow({ time: "", category: "spot", title: "", detail: "", origin: "", destination: "" });
+      container.appendChild(div.firstElementChild);
+    }
+
+    function saveEditedDay() {
+      if (currentEditingDayIndex === null) return;
+      const day = itineraryData[currentEditingDayIndex];
+      day.title = document.getElementById("edit-day-title").value.trim() || day.title;
+      day.hotel = document.getElementById("edit-day-hotel").value.trim() || day.hotel;
+      day.summary = document.getElementById("edit-day-summary").value.trim();
+
+      const rows = document.querySelectorAll("#edit-timeline-rows .timeline-edit-row");
+      const newTimeline = [];
+      rows.forEach(row => {
+        const time = row.querySelector(".tl-time").value.trim();
+        const category = row.querySelector(".tl-category").value;
+        const title = row.querySelector(".tl-title").value.trim();
+        const detail = row.querySelector(".tl-detail").value.trim();
+        const origin = row.querySelector(".tl-origin").value.trim();
+        const destination = row.querySelector(".tl-destination").value.trim();
+        if (title || time) {
+          newTimeline.push({ time: time || "時間待定", category, title: title || "未命名項目", detail, origin, destination });
+        }
+      });
+      day.timeline = newTimeline;
+
+      saveItineraryStorage();
+      renderItinerary();
+      closeEditDayModal();
+      showToast("✅ 行程修改已儲存！");
+    }
+
+    function closeEditDayModal() {
+      document.getElementById("edit-day-modal").classList.add("hidden");
+      currentEditingDayIndex = null;
+    }
+
+    // ==================== 餐廳新增 / 刪除邏輯 ====================
+    function openAddRestaurantModal(dayIndex, defaultMeal) {
+      document.getElementById("rest-day-index").value = dayIndex;
+      document.getElementById("rest-name").value = "";
+      document.getElementById("rest-note").value = "";
+      document.getElementById("rest-query").value = "";
+
+      const radios = document.querySelectorAll('input[name="rest-meal"]');
+      radios.forEach(r => { r.checked = (r.value === defaultMeal); });
+
+      document.getElementById("add-restaurant-modal").classList.remove("hidden");
+    }
+
+    function closeAddRestaurantModal() {
+      document.getElementById("add-restaurant-modal").classList.add("hidden");
+    }
+
+    function submitNewRestaurant(e) {
+      e.preventDefault();
+      const dayIndex = parseInt(document.getElementById("rest-day-index").value, 10);
+      const meal = document.querySelector('input[name="rest-meal"]:checked').value;
+      const name = document.getElementById("rest-name").value.trim();
+      const note = document.getElementById("rest-note").value.trim();
+      const query = document.getElementById("rest-query").value.trim() || name;
+
+      if (!name) return;
+      itineraryData[dayIndex].restaurants[meal].push({ name, note, query });
+      saveItineraryStorage();
+      renderItinerary();
+      closeAddRestaurantModal();
+      showToast("🍽️ 已加入餐廳清單！");
+    }
+
+    function deleteRestaurant(dayIndex, mealKey, rIdx) {
+      itineraryData[dayIndex].restaurants[mealKey].splice(rIdx, 1);
+      saveItineraryStorage();
+      renderItinerary();
+      showToast("🗑️ 已移除該餐廳");
+    }
+
+    // ==================== 消費 / Cap 圖記帳邏輯 ====================
+    function updateExchangeRate(val) {
+      const parsed = parseFloat(val);
+      if (parsed && parsed > 0) {
+        exchangeRate = parsed;
+        localStorage.setItem(STORAGE_KEYS.RATE, exchangeRate.toString());
+        renderExpenses();
+        previewCurrencyConversion();
+        showToast(`匯率已更新為 1 JPY = ${exchangeRate} HKD`);
+      }
+    }
+
+    function previewCurrencyConversion() {
+      const currency = document.getElementById("exp-currency").value;
+      const amount = parseFloat(document.getElementById("exp-amount").value);
+      const previewEl = document.getElementById("currency-preview");
+
+      if (!amount || amount <= 0) {
+        previewEl.classList.add("hidden");
+        return;
+      }
+      previewEl.classList.remove("hidden");
+      if (currency === "JPY") {
+        const hkd = (amount * exchangeRate).toFixed(1);
+        previewEl.textContent = `💱 折合港幣約 HK$${hkd}`;
+      } else {
+        const jpy = Math.round(amount / exchangeRate).toLocaleString();
+        previewEl.textContent = `💱 折合日圓約 ¥${jpy}`;
+      }
+    }
+
+    function handleImagePreview(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const MAX_WIDTH = 900;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          pendingUploadImageBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("image-upload-preview").src = pendingUploadImageBase64;
+          document.getElementById("image-upload-preview-box").classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearUploadedImage() {
+      pendingUploadImageBase64 = null;
+      document.getElementById("exp-image").value = "";
+      document.getElementById("image-upload-preview-box").classList.add("hidden");
+    }
+
+    function handleAddExpense(e) {
+      e.preventDefault();
+      const day = document.getElementById("exp-day").value;
+      const category = document.getElementById("exp-category").value;
+      const title = document.getElementById("exp-title").value.trim();
+      const currency = document.getElementById("exp-currency").value;
+      const amount = parseFloat(document.getElementById("exp-amount").value);
+      const payer = document.querySelector('input[name="exp-payer"]:checked').value;
+
+      if (!title || !amount || amount <= 0) return;
+
+      const amountJPY = currency === "JPY" ? Math.round(amount) : Math.round(amount / exchangeRate);
+      const amountHKD = currency === "HKD" ? parseFloat(amount.toFixed(1)) : parseFloat((amount * exchangeRate).toFixed(1));
+
+      const newExpense = {
+        id: Date.now().toString(),
+        day,
+        category,
+        title,
+        currency,
+        originalAmount: amount,
+        amountJPY,
+        amountHKD,
+        payer,
+        image: pendingUploadImageBase64
+      };
+
+      try {
+        expensesData.unshift(newExpense);
+        localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expensesData));
+      } catch (err) {
+        expensesData.shift();
+        showToast("⚠️ 手機儲存空間已滿，請先匯出備份或刪除舊相片");
+        return;
+      }
+
+      document.getElementById("exp-title").value = "";
+      document.getElementById("exp-amount").value = "";
+      document.getElementById("currency-preview").classList.add("hidden");
+      clearUploadedImage();
+
+      renderExpenses();
+      showToast("💸 消費紀錄已儲存！");
+    }
+
+    function deleteExpense(id) {
+      expensesData = expensesData.filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expensesData));
+      renderExpenses();
+      showToast("🗑️ 已刪除消費紀錄");
+    }
+
+    function renderExpenses() {
+      let totalJPY = 0;
+      let totalHKD = 0;
+      const payerTotals = { "祥": 0, "馬馬": 0, "共同基金": 0 };
+
+      expensesData.forEach(item => {
+        const jpy = item.currency === "JPY" ? item.originalAmount : Math.round(item.originalAmount / exchangeRate);
+        const hkd = item.currency === "HKD" ? item.originalAmount : (item.originalAmount * exchangeRate);
+        totalJPY += jpy;
+        totalHKD += hkd;
+        if (payerTotals[item.payer] !== undefined) {
+          payerTotals[item.payer] += hkd;
+        }
+      });
+
+      document.getElementById("total-jpy").textContent = `¥${Math.round(totalJPY).toLocaleString()}`;
+      document.getElementById("total-hkd").textContent = `HK$${totalHKD.toFixed(1)}`;
+
+      document.getElementById("payer-breakdown").innerHTML = `
+        <div>
+          <div class="text-slate-300">👦🏻 祥</div>
+          <div class="font-bold text-indigo-300 mt-0.5">HK$${payerTotals["祥"].toFixed(1)}</div>
+        </div>
+        <div class="border-x border-white/10">
+          <div class="text-slate-300">👧🏻 馬馬</div>
+          <div class="font-bold text-rose-300 mt-0.5">HK$${payerTotals["馬馬"].toFixed(1)}</div>
+        </div>
+        <div>
+          <div class="text-slate-300">💑 共同基金</div>
+          <div class="font-bold text-amber-300 mt-0.5">HK$${payerTotals["共同基金"].toFixed(1)}</div>
+        </div>
+      `;
+
+      const filterDay = document.getElementById("exp-filter-day").value;
+      const filtered = filterDay === "ALL" ? expensesData : expensesData.filter(e => e.day === filterDay);
+
+      const listEl = document.getElementById("expense-list");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="trip-card p-8 text-center text-slate-400">
+            <div class="text-3xl mb-2">🧾</div>
+            <p class="text-sm font-bold text-slate-600">暫無消費紀錄</p>
+            <p class="text-xs mt-1">買完車票、食完牛舌海膽可以即刻 Cap 圖記低！</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const displayJPY = item.currency === "JPY" ? item.originalAmount : Math.round(item.originalAmount / exchangeRate);
+        const displayHKD = item.currency === "HKD" ? item.originalAmount : (item.originalAmount * exchangeRate);
+        const payerBadgeClass = item.payer === "祥"
+          ? "bg-indigo-100 text-indigo-800"
+          : item.payer === "馬馬"
+            ? "bg-rose-100 text-rose-800"
+            : "bg-amber-100 text-amber-800";
+
+        return `
+          <div class="trip-card p-3.5 flex items-center gap-3">
+            ${item.image ? `
+              <button onclick="openLightbox('${item.id}')" class="relative shrink-0">
+                <img src="${item.image}" alt="收據Cap圖" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shadow-sm" />
+                <span class="absolute bottom-1 right-1 bg-black/70 text-white text-[10px] px-1.5 py-0.5 rounded">🔍</span>
+              </button>
+            ` : `
+              <div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">
+                ${item.category.split(" ")[0]}
+              </div>
+            `}
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(item.day)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded ${payerBadgeClass}">${escapeHtml(item.payer)}</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm truncate mt-1">${escapeHtml(item.title)}</h4>
+              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.category)}</div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <div class="font-black text-slate-900 text-sm">¥${Math.round(displayJPY).toLocaleString()}</div>
+              <div class="text-xs font-bold text-rose-600">≈ HK$${displayHKD.toFixed(1)}</div>
+              <button onclick="deleteExpense('${item.id}')" class="mt-1 text-[11px] text-slate-400 hover:text-rose-600">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openLightbox(expenseId) {
+      const item = expensesData.find(e => e.id === expenseId);
+      if (!item || !item.image) return;
+      document.getElementById("lightbox-img").src = item.image;
+      document.getElementById("lightbox-caption").textContent = `${item.day}｜${item.title} (¥${item.amountJPY.toLocaleString()})`;
+      document.getElementById("lightbox-modal").classList.remove("hidden");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox-modal").classList.add("hidden");
+    }
+
+    // ==================== 執喼清單邏輯 ====================
+    function renderPacking() {
+      const total = packingData.length;
+      const checkedCount = packingData.filter(i => i.checked).length;
+      const percent = total === 0 ? 0 : Math.round((checkedCount / total) * 100);
+
+      document.getElementById("packing-progress-text").textContent = `${checkedCount}/${total} (${percent}%)`;
+      document.getElementById("packing-progress-bar").style.width = `${percent}%`;
+
+      const categories = [
+        { key: "docs", title: "📄 重要證件與票券" },
+        { key: "clothes", title: "🧥 嚴冬極寒保暖衣物" },
+        { key: "tech", title: "📱 電子與攝影裝備" },
+        { key: "care", title: "♨️ 溫泉與個人護理" }
+      ];
+
+      const container = document.getElementById("packing-categories");
+      container.innerHTML = categories.map(cat => {
+        const items = packingData.filter(i => i.cat === cat.key);
+        return `
+          <div class="trip-card p-4 sm:p-5">
+            <h3 class="text-sm font-black text-slate-800 mb-3">${cat.title}</h3>
+            <div class="space-y-2">
+              ${items.map(item => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${
+                  item.checked ? "bg-slate-50 border-slate-100" : "bg-white border-slate-200/80"
+                }">
+                  <label class="flex items-center gap-3 flex-1 cursor-pointer select-none">
+                    <input type="checkbox" ${item.checked ? "checked" : ""} onchange="togglePackingItem('${item.id}')"
+                      class="w-5 h-5 rounded-md accent-rose-600 cursor-pointer shrink-0" />
+                    <span class="text-sm ${item.checked ? "line-through text-slate-400" : "text-slate-800 font-medium"}">
+                      ${escapeHtml(item.text)}
+                    </span>
+                  </label>
+                  <button onclick="deletePackingItem('${item.id}')" class="text-slate-300 hover:text-rose-500 px-1.5 text-xs">✕</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function togglePackingItem(id) {
+      const item = packingData.find(i => i.id === id);
+      if (item) {
+        item.checked = !item.checked;
+        localStorage.setItem(STORAGE_KEYS.PACKING, JSON.stringify(packingData));
+        renderPacking();
+      }
+    }
+
+    function handleAddPackingItem(e) {
+      e.preventDefault();
+      const cat = document.getElementById("pack-cat-select").value;
+      const input = document.getElementById("pack-item-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      packingData.push({ id: "p_" + Date.now(), cat, text, checked: false });
+      localStorage.setItem(STORAGE_KEYS.PACKING, JSON.stringify(packingData));
+      input.value = "";
+      renderPacking();
+      showToast("🧳 已加入執喼清單！");
+    }
+
+    function deletePackingItem(id) {
+      packingData = packingData.filter(i => i.id !== id);
+      localStorage.setItem(STORAGE_KEYS.PACKING, JSON.stringify(packingData));
+      renderPacking();
+    }
+
+    // ==================== 備忘錄與 JSON 備份還原 ====================
+    function saveMemo(val) {
+      localStorage.setItem(STORAGE_KEYS.MEMO, val);
+      const status = document.getElementById("memo-status");
+      status.textContent = "儲存中...";
+      setTimeout(() => { status.textContent = "自動儲存 ✓"; }, 400);
+    }
+
+    function openBackupModal() {
+      document.getElementById("backup-modal").classList.remove("hidden");
+    }
+
+    function closeBackupModal() {
+      document.getElementById("backup-modal").classList.add("hidden");
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        version: "3.0",
+        exportedAt: new Date().toISOString(),
+        itineraryData,
+        expensesData,
+        packingData,
+        exchangeRate,
+        memo: document.getElementById("personal-memo").value
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `東北函館跨年v3.0_祥與馬馬備份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("📤 備份檔案已匯出！");
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.itineraryData) {
+            itineraryData = data.itineraryData;
+            saveItineraryStorage();
+          }
+          if (data.expensesData) {
+            expensesData = data.expensesData;
+            localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expensesData));
+          }
+          if (data.packingData) {
+            packingData = data.packingData;
+            localStorage.setItem(STORAGE_KEYS.PACKING, JSON.stringify(packingData));
+          }
+          if (data.exchangeRate) {
+            exchangeRate = data.exchangeRate;
+            localStorage.setItem(STORAGE_KEYS.RATE, exchangeRate.toString());
+            document.getElementById("exchange-rate-input").value = exchangeRate;
+          }
+          if (data.memo !== undefined) {
+            document.getElementById("personal-memo").value = data.memo;
+            localStorage.setItem(STORAGE_KEYS.MEMO, data.memo);
+          }
+          renderDayPills();
+          renderItinerary();
+          renderExpenses();
+          renderPacking();
+          closeBackupModal();
+          showToast("✅ 備份資料已成功還原！");
+        } catch (err) {
+          showToast("❌ 檔案格式不正確，無法還原");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefaultData() {
+      itineraryData = JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
+      saveItineraryStorage();
+      renderDayPills();
+      renderItinerary();
+      closeBackupModal();
+      showToast("🔄 已重置回預設行程 v3.0");
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
